@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Badminton Auto-Timer</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --secondary: #ef4444;
+            --bg: #f3f4f6;
+            --surface: #ffffff;
+            --text: #1f2937;
+            --gold: #fbbf24;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--surface);
+            border-radius: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        h1 { text-align: center; margin: 0 0 15px 0; font-size: 1.4rem; color: #374151; }
+
+        /* Tools Section */
+        .tools {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: #f9fafb;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .tool-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 48%;
+        }
+
+        .btn-tool {
+            background: #4b5563;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 8px;
+            margin-top: 5px;
+            font-size: 0.85rem;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        #timer-display { 
+            font-weight: bold; 
+            font-family: monospace; 
+            font-size: 1.4rem; 
+            color: #374151;
+            transition: color 0.3s;
+        }
+        
+        .timer-running { color: #10b981 !important; } /* Green when running */
+
+        #coin-result { font-weight: bold; min-height: 1.5rem; color: var(--primary); font-size: 0.9rem; }
+
+        /* Scoreboard */
+        .scoreboard {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .team-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            border-radius: 16px;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        /* Leading Styles */
+        .team-card.leading {
+            border-color: var(--gold);
+            background-color: #fffbeb;
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
+            transform: scale(1.02);
+            z-index: 10;
+        }
+        
+        .crown-icon {
+            display: none;
+            position: absolute;
+            top: -15px;
+            font-size: 1.5rem;
+            background: white;
+            border-radius: 50%;
+            padding: 2px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .team-card.leading .crown-icon { display: block; }
+
+        .team-a { background-color: #eff6ff; }
+        .team-b { background-color: #fef2f2; }
+        
+        .name-input {
+            width: 90%;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            border: 1px solid rgba(0,0,0,0.1);
+            background: rgba(255,255,255,0.5);
+            padding: 5px;
+            border-radius: 6px;
+        }
+
+        .score-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin: 5px 0;
+            line-height: 1;
+            color: #111;
+        }
+
+        .btn-score {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .btn-score:active { transform: translateY(2px); }
+        .team-a .btn-score { background-color: var(--primary); }
+        .team-b .btn-score { background-color: var(--secondary); }
+
+        .btn-sub {
+            background: transparent;
+            color: #6b7280;
+            border: 1px solid #d1d5db;
+            padding: 4px;
+            width: 80%;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 0.8rem;
+        }
+
+        .stats-area {
+            width: 100%;
+            background: rgba(255,255,255,0.7);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label { color: #555; }
+
+        .btn-stat {
+            background: #d1d5db;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-control {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+        }
+
+        .btn-reset { background-color: #6b7280; }
+        .btn-save { background-color: #10b981; }
+
+        .history-section {
+            border-top: 2px solid #e5e7eb;
+            padding-top: 15px;
+        }
+        
+        .history-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 5px solid #10b981;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        
+        .winner-text { font-weight: bold; color: #10b981; font-size: 1rem; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🏸 Badminton Match</h1>
+
+        <div class="tools">
+            <div class="tool-group">
+                <div id="coin-result">Heads/Tails</div>
+                <button class="btn-tool" onclick="flipCoin()">🪙 Flip</button>
+            </div>
+            <div class="tool-group">
+                <div id="timer-display">00:00</div>
+                <button class="btn-tool" id="timer-btn" onclick="toggleTimerManually()">⏸ Pause/Resume</button>
+            </div>
+        </div>
+
+        <div class="scoreboard">
+            
+            <div class="team-card team-a" id="cardA">
+                <div class="crown-icon">👑</div>
+                <input type="text" id="nameA" class="name-input" value="Team A" placeholder="Name">
+                <div class="score-display" id="scoreA">0</div>
+                <button class="btn-score" onclick="addScore('A')">+ Point</button>
+                <button class="btn-sub" onclick="subScore('A')">Undo</button>
+                <div class="stats-area">
+                    <div class="stat-row">
+                        <span class="stat-label">Outsides: <b id="outA">0</b></span>
+                        <button class="btn-stat" onclick="addStat('A', 'out')">+</button>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Own Pts: <b id="ownA">0</b></span>
+                        <button class="btn-stat" onclick="addStat('A', 'own')">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="team-card team-b" id="cardB">
+                <div class="crown-icon">👑</div>
+                <input type="text" id="nameB" class="name-input" value="Team B" placeholder="Name">
+                <div class="score-display" id="scoreB">0</div>
+                <button class="btn-score" onclick="addScore('B')">+ Point</button>
+                <button class="btn-sub" onclick="subScore('B')">Undo</button>
+                <div class="stats-area">
+                    <div class="stat-row">
+                        <span class="stat-label">Outsides: <b id="outB">0</b></span>
+                        <button class="btn-stat" onclick="addStat('B', 'out')">+</button>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Own Pts: <b id="ownB">0</b></span>
+                        <button class="btn-stat" onclick="addStat('B', 'own')">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-control btn-reset" onclick="resetGame()">🔄 Reset</button>
+            <button class="btn-control btn-save" onclick="saveGame()">💾 End & Save</button>
+        </div>
+
+        <div class="history-section">
+            <h3>Match History</h3>
+            <div id="history-list"></div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let scores = { A: 0, B: 0 };
+        let stats = { A: { out: 0, own: 0 }, B: { out: 0, own: 0 } };
+        let gameActive = true;
+        
+        // Timer State
+        let timerInterval;
+        let seconds = 0;
+        let isTimerRunning = false;
+        const timerDisplay = document.getElementById('timer-display');
+
+        // Elements
+        const cardA = document.getElementById('cardA');
+        const cardB = document.getElementById('cardB');
+        const scoreElA = document.getElementById('scoreA');
+        const scoreElB = document.getElementById('scoreB');
+        
+        // --- Timer Logic (Auto + Manual) ---
+        function startTimer() {
+            if (!isTimerRunning) {
+                isTimerRunning = true;
+                timerDisplay.classList.add('timer-running');
+                timerInterval = setInterval(() => {
+                    seconds++;
+                    let m = Math.floor(seconds / 60).toString().padStart(2, '0');
+                    let s = (seconds % 60).toString().padStart(2, '0');
+                    timerDisplay.textContent = `${m}:${s}`;
+                }, 1000);
+            }
+        }
+
+        function stopTimer() {
+            if (isTimerRunning) {
+                isTimerRunning = false;
+                timerDisplay.classList.remove('timer-running');
+                clearInterval(timerInterval);
+            }
+        }
+
+        // Used for the button
+        function toggleTimerManually() {
+            if (isTimerRunning) stopTimer();
+            else startTimer();
+        }
+
+        // --- Scoring Logic ---
+        function addScore(team) {
+            if (!gameActive) return alert("Game Over! Please Reset or Save.");
+            
+            // AUTO START: If timer is off and game is active, start it on first point
+            if (!isTimerRunning && (scores.A + scores.B === 0)) {
+                startTimer();
+            } else if (!isTimerRunning && gameActive && seconds > 0) {
+                 // Optional: If paused mid-game, point adds resume it? 
+                 // Let's stick to start on first point or manual resume.
+                 // Uncomment next line if you want every point to resume timer
+                 // startTimer(); 
+            }
+
+            scores[team]++;
+            updateDisplay();
+            updateLeader();
+            checkWinner();
+        }
+
+        function subScore(team) {
+            if (scores[team] > 0) {
+                scores[team]--;
+                gameActive = true; // Re-enable game
+                updateDisplay();
+                updateLeader();
+            }
+        }
+
+        function updateDisplay() {
+            scoreElA.textContent = scores.A;
+            scoreElB.textContent = scores.B;
+        }
+
+        function updateLeader() {
+            cardA.classList.remove('leading');
+            cardB.classList.remove('leading');
+            if (scores.A > scores.B) cardA.classList.add('leading');
+            else if (scores.B > scores.A) cardB.classList.add('leading');
+        }
+
+        function checkWinner() {
+            const maxScore = 11;
+            if (scores.A >= maxScore || scores.B >= maxScore) {
+                // AUTO STOP: Game finished
+                stopTimer();
+                
+                let winnerName = scores.A > scores.B ? document.getElementById('nameA').value : document.getElementById('nameB').value;
+                setTimeout(() => alert(`🏆 Game Point! ${winnerName} wins!`), 10);
+                gameActive = false;
+            }
+        }
+
+        // --- Stats ---
+        function addStat(team, type) {
+            stats[team][type]++;
+            document.getElementById(`${type}${team}`).textContent = stats[team][type];
+        }
+
+        // --- Coin Flip ---
+        function flipCoin() {
+            const result = document.getElementById('coin-result');
+            result.textContent = "Flipping...";
+            setTimeout(() => {
+                result.textContent = Math.random() < 0.5 ? "🪙 HEADS" : "🦅 TAILS";
+            }, 600);
+        }
+
+        // --- Reset ---
+        function resetGame() {
+            if(!confirm("Reset scores?")) return;
+            
+            // AUTO STOP: Resetting stops timer
+            stopTimer();
+            seconds = 0;
+            timerDisplay.textContent = "00:00";
+            
+            scores = { A: 0, B: 0 };
+            stats = { A: { out: 0, own: 0 }, B: { out: 0, own: 0 } };
+            gameActive = true;
+            
+            updateDisplay();
+            updateLeader();
+            ['outA', 'ownA', 'outB', 'ownB'].forEach(id => document.getElementById(id).textContent = '0');
+        }
+
+        // --- Save History ---
+        function saveGame() {
+            // AUTO STOP: Saving stops timer
+            stopTimer();
+
+            const nameA = document.getElementById('nameA').value;
+            const nameB = document.getElementById('nameB').value;
+            const historyList = document.getElementById('history-list');
+            const winner = scores.A > scores.B ? nameA : (scores.B > scores.A ? nameB : "Draw");
+            
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            
+            let timePlayed = document.getElementById('timer-display').textContent;
+
+            item.innerHTML = `
+                <div>
+                    <div><strong>${nameA} vs ${nameB}</strong></div>
+                    <div style="font-size:0.8em; color:#666">
+                       Time: ${timePlayed} | Outsides: ${stats.A.out + stats.B.out}
+                    </div>
+                </div>
+                <div style="text-align:right">
+                    <div class="winner-text">${scores.A} - ${scores.B}</div>
+                    <div style="font-size:0.8em; margin-top:2px;">Winner: ${winner}</div>
+                </div>
+            `;
+            
+            historyList.prepend(item);
+            
+            // Soft reset (scores only)
+            scores = { A: 0, B: 0 };
+            stats = { A: { out: 0, own: 0 }, B: { out: 0, own: 0 } };
+            gameActive = true;
+            updateDisplay();
+            updateLeader();
+            ['outA', 'ownA', 'outB', 'ownB'].forEach(id => document.getElementById(id).textContent = '0');
+            
+            // Reset timer text
+            seconds = 0;
+            timerDisplay.textContent = "00:00";
+        }
+    </script>
+</body>
+</html>
