@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Badminton Auto-Timer</title>
+    <title>Badminton Tournament</title>
     <style>
         :root {
             --primary: #3b82f6;
@@ -13,6 +13,8 @@
             --text: #1f2937;
             --gold: #fbbf24;
         }
+
+        * { box-sizing: border-box; }
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -33,12 +35,222 @@
             border-radius: 20px;
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
             padding: 15px;
-            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #e5e7eb;
+            padding: 5px;
+            border-radius: 12px;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-tab.active {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            color: var(--primary);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
         }
 
         h1 { text-align: center; margin: 0 0 15px 0; font-size: 1.4rem; color: #374151; }
+        h2 { font-size: 1.2rem; margin: 15px 0 10px 0; color: #374151; }
+        h3 { font-size: 1rem; margin: 10px 0; color: #4b5563; }
 
-        /* Tools Section */
+        /* Tournament Page */
+        .team-input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .team-input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .btn-add-team {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .team-list {
+            margin: 15px 0;
+        }
+
+        .team-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .btn-remove {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .btn-shuffle {
+            width: 100%;
+            padding: 15px;
+            background: var(--gold);
+            color: #1f2937;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 15px 0;
+        }
+
+        .match-announcement {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            font-weight: 700;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .btn-start-match {
+            width: 100%;
+            padding: 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* Leaderboard */
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .leaderboard-item.first { border-left-color: #fbbf24; background: #fffbeb; }
+        .leaderboard-item.second { border-left-color: #c0c0c0; }
+        .leaderboard-item.third { border-left-color: #cd7f32; }
+
+        .rank {
+            font-size: 1.5rem;
+            font-weight: 800;
+            width: 40px;
+            text-align: center;
+        }
+
+        .team-name-lead {
+            flex: 1;
+            font-weight: 600;
+        }
+
+        .wins-count {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Coin Flip Animation */
+        .coin-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .coin {
+            width: 100px;
+            height: 100px;
+            position: relative;
+            margin: 20px 0;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .coin.flipping {
+            animation: flip 1s ease-in-out;
+        }
+
+        @keyframes flip {
+            0% { transform: rotateY(0deg) rotateX(0deg); }
+            100% { transform: rotateY(1800deg) rotateX(360deg); }
+        }
+
+        .coin-face {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            backface-visibility: hidden;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        .coin-heads {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            transform: rotateY(0deg) translateZ(5px);
+        }
+
+        .coin-tails {
+            background: linear-gradient(135deg, #d1d5db 0%, #9ca3af 100%);
+            transform: rotateY(180deg) translateZ(5px);
+        }
+
+        /* Match Page Styles */
         .tools {
             display: flex;
             justify-content: space-between;
@@ -66,6 +278,7 @@
             font-size: 0.85rem;
             width: 100%;
             font-weight: 600;
+            cursor: pointer;
         }
 
         #timer-display { 
@@ -76,11 +289,8 @@
             transition: color 0.3s;
         }
         
-        .timer-running { color: #10b981 !important; } /* Green when running */
+        .timer-running { color: #10b981 !important; }
 
-        #coin-result { font-weight: bold; min-height: 1.5rem; color: var(--primary); font-size: 0.9rem; }
-
-        /* Scoreboard */
         .scoreboard {
             display: flex;
             gap: 10px;
@@ -99,7 +309,6 @@
             position: relative;
         }
 
-        /* Leading Styles */
         .team-card.leading {
             border-color: var(--gold);
             background-color: #fffbeb;
@@ -170,6 +379,7 @@
             border-radius: 6px;
             margin-bottom: 12px;
             font-size: 0.8rem;
+            cursor: pointer;
         }
 
         .stats-area {
@@ -240,66 +450,113 @@
 <body>
 
     <div class="container">
-        <h1>🏸 Badminton Match</h1>
+        <h1>🏸 Badminton Tournament</h1>
 
-        <div class="tools">
-            <div class="tool-group">
-                <div id="coin-result">Heads/Tails</div>
-                <button class="btn-tool" onclick="flipCoin()">🪙 Flip</button>
-            </div>
-            <div class="tool-group">
-                <div id="timer-display">00:00</div>
-                <button class="btn-tool" id="timer-btn" onclick="toggleTimerManually()">⏸ Pause/Resume</button>
-            </div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showPage('tournament')">Tournament</button>
+            <button class="nav-tab" onclick="showPage('match')">Match</button>
+            <button class="nav-tab" onclick="showPage('leaderboard')">Leaderboard</button>
         </div>
 
-        <div class="scoreboard">
+        <!-- TOURNAMENT PAGE -->
+        <div id="tournament" class="page active">
+            <h2>⚔️ Setup Tournament</h2>
             
-            <div class="team-card team-a" id="cardA">
-                <div class="crown-icon">👑</div>
-                <input type="text" id="nameA" class="name-input" value="Team A" placeholder="Name">
-                <div class="score-display" id="scoreA">0</div>
-                <button class="btn-score" onclick="addScore('A')">+ Point</button>
-                <button class="btn-sub" onclick="subScore('A')">Undo</button>
-                <div class="stats-area">
-                    <div class="stat-row">
-                        <span class="stat-label">Outsides: <b id="outA">0</b></span>
-                        <button class="btn-stat" onclick="addStat('A', 'out')">+</button>
+            <div class="team-input-group">
+                <input type="text" id="newTeamInput" class="team-input" placeholder="Enter team name">
+                <button class="btn-add-team" onclick="addTeam()">Add</button>
+            </div>
+
+            <div style="text-align: center; margin-bottom: 10px; font-size: 0.9rem; color: #6b7280;">
+                <span id="teamCount">0</span>/8 teams added
+            </div>
+
+            <div class="team-list" id="teamList"></div>
+
+            <button class="btn-shuffle" onclick="shuffleTeams()">🎲 Shuffle & Pick Match</button>
+
+            <div id="matchAnnouncement"></div>
+
+            <!-- Coin Flip -->
+            <h3>🪙 Coin Flip</h3>
+            <div class="coin-container">
+                <div class="coin" id="coin" onclick="flipCoin()">
+                    <div class="coin-face coin-heads">👑</div>
+                    <div class="coin-face coin-tails">🦅</div>
+                </div>
+                <div id="coin-result" style="font-size: 1.2rem; font-weight: 700; color: var(--primary);"></div>
+            </div>
+        </div>
+
+        <!-- MATCH PAGE -->
+        <div id="match" class="page">
+            <h2>🏸 Live Match</h2>
+
+            <div class="tools">
+                <div class="tool-group">
+                    <div style="font-size: 0.85rem; margin-bottom: 5px;">Match Time</div>
+                    <div id="timer-display">00:00</div>
+                    <button class="btn-tool" onclick="toggleTimerManually()">⏸ Pause/Resume</button>
+                </div>
+            </div>
+
+            <div class="scoreboard">
+                <div class="team-card team-a" id="cardA">
+                    <div class="crown-icon">👑</div>
+                    <input type="text" id="nameA" class="name-input" value="Team A" placeholder="Name">
+                    <div class="score-display" id="scoreA">0</div>
+                    <button class="btn-score" onclick="addScore('A')">+ Point</button>
+                    <button class="btn-sub" onclick="subScore('A')">Undo</button>
+                    <div class="stats-area">
+                        <div class="stat-row">
+                            <span class="stat-label">Outsides: <b id="outA">0</b></span>
+                            <button class="btn-stat" onclick="addStat('A', 'out')">+</button>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Own Pts: <b id="ownA">0</b></span>
+                            <button class="btn-stat" onclick="addStat('A', 'own')">+</button>
+                        </div>
                     </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Own Pts: <b id="ownA">0</b></span>
-                        <button class="btn-stat" onclick="addStat('A', 'own')">+</button>
+                </div>
+
+                <div class="team-card team-b" id="cardB">
+                    <div class="crown-icon">👑</div>
+                    <input type="text" id="nameB" class="name-input" value="Team B" placeholder="Name">
+                    <div class="score-display" id="scoreB">0</div>
+                    <button class="btn-score" onclick="addScore('B')">+ Point</button>
+                    <button class="btn-sub" onclick="subScore('B')">Undo</button>
+                    <div class="stats-area">
+                        <div class="stat-row">
+                            <span class="stat-label">Outsides: <b id="outB">0</b></span>
+                            <button class="btn-stat" onclick="addStat('B', 'out')">+</button>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Own Pts: <b id="ownB">0</b></span>
+                            <button class="btn-stat" onclick="addStat('B', 'own')">+</button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="team-card team-b" id="cardB">
-                <div class="crown-icon">👑</div>
-                <input type="text" id="nameB" class="name-input" value="Team B" placeholder="Name">
-                <div class="score-display" id="scoreB">0</div>
-                <button class="btn-score" onclick="addScore('B')">+ Point</button>
-                <button class="btn-sub" onclick="subScore('B')">Undo</button>
-                <div class="stats-area">
-                    <div class="stat-row">
-                        <span class="stat-label">Outsides: <b id="outB">0</b></span>
-                        <button class="btn-stat" onclick="addStat('B', 'out')">+</button>
-                    </div>
-                    <div class="stat-row">
-                        <span class="stat-label">Own Pts: <b id="ownB">0</b></span>
-                        <button class="btn-stat" onclick="addStat('B', 'own')">+</button>
-                    </div>
-                </div>
+            <div class="controls">
+                <button class="btn-control btn-reset" onclick="resetGame()">🔄 Reset</button>
+                <button class="btn-control btn-save" onclick="saveGame()">💾 End & Save</button>
+            </div>
+
+            <div class="history-section">
+                <h3>Match History</h3>
+                <div id="history-list"></div>
             </div>
         </div>
 
-        <div class="controls">
-            <button class="btn-control btn-reset" onclick="resetGame()">🔄 Reset</button>
-            <button class="btn-control btn-save" onclick="saveGame()">💾 End & Save</button>
-        </div>
-
-        <div class="history-section">
-            <h3>Match History</h3>
-            <div id="history-list"></div>
+        <!-- LEADERBOARD PAGE -->
+        <div id="leaderboard" class="page">
+            <h2>🏆 Tournament Leaderboard</h2>
+            <div id="leaderboardList"></div>
+            
+            <button class="btn-control btn-reset" onclick="resetEverything()" style="width: 100%; margin-top: 20px;">
+                🗑️ Reset Everything (Clear All Data)
+            </button>
         </div>
     </div>
 
@@ -308,20 +565,134 @@
         let scores = { A: 0, B: 0 };
         let stats = { A: { out: 0, own: 0 }, B: { out: 0, own: 0 } };
         let gameActive = true;
-        
-        // Timer State
         let timerInterval;
         let seconds = 0;
         let isTimerRunning = false;
-        const timerDisplay = document.getElementById('timer-display');
+        let teams = [];
+        let currentMatchTeams = null;
 
-        // Elements
+        const timerDisplay = document.getElementById('timer-display');
         const cardA = document.getElementById('cardA');
         const cardB = document.getElementById('cardB');
         const scoreElA = document.getElementById('scoreA');
         const scoreElB = document.getElementById('scoreB');
-        
-        // --- Timer Logic (Auto + Manual) ---
+
+        // --- Page Navigation ---
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(pageName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (pageName === 'leaderboard') {
+                updateLeaderboard();
+            }
+        }
+
+        // --- Tournament Management ---
+        function addTeam() {
+            const input = document.getElementById('newTeamInput');
+            const teamName = input.value.trim();
+            
+            if (!teamName) {
+                alert('Please enter a team name!');
+                return;
+            }
+            
+            if (teams.length >= 8) {
+                alert('Maximum 8 teams allowed!');
+                return;
+            }
+            
+            if (teams.includes(teamName)) {
+                alert('Team already exists!');
+                return;
+            }
+            
+            teams.push(teamName);
+            input.value = '';
+            renderTeamList();
+            saveTeams();
+            updateTeamCount();
+        }
+
+        function removeTeam(teamName) {
+            teams = teams.filter(t => t !== teamName);
+            renderTeamList();
+            saveTeams();
+            updateTeamCount();
+        }
+
+        function updateTeamCount() {
+            document.getElementById('teamCount').textContent = teams.length;
+        }
+
+        function renderTeamList() {
+            const list = document.getElementById('teamList');
+            if (teams.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:#9ca3af;">No teams added yet</p>';
+                return;
+            }
+            
+            list.innerHTML = teams.map(team => `
+                <div class="team-item">
+                    <span style="font-weight:600;">${team}</span>
+                    <button class="btn-remove" onclick="removeTeam('${team}')">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        function shuffleTeams() {
+            if (teams.length < 2) {
+                alert('Add at least 2 teams to shuffle!');
+                return;
+            }
+
+            const shuffled = [...teams].sort(() => Math.random() - 0.5);
+            const team1 = shuffled[0];
+            const team2 = shuffled[1];
+            currentMatchTeams = [team1, team2];
+
+            const announcement = document.getElementById('matchAnnouncement');
+            announcement.innerHTML = `
+                <div class="match-announcement">
+                    <div style="font-size:0.9rem; margin-bottom:8px;">Next Match</div>
+                    <div style="font-size:1.4rem;">${team1} 🆚 ${team2}</div>
+                </div>
+                <button class="btn-start-match" onclick="startMatch()">▶️ Start This Match</button>
+            `;
+        }
+
+        function startMatch() {
+            if (!currentMatchTeams) return;
+            
+            document.getElementById('nameA').value = currentMatchTeams[0];
+            document.getElementById('nameB').value = currentMatchTeams[1];
+            showPage('match');
+            document.querySelectorAll('.nav-tab')[1].classList.add('active');
+        }
+
+        // --- Coin Flip with Animation ---
+        function flipCoin() {
+            const coin = document.getElementById('coin');
+            const result = document.getElementById('coin-result');
+            
+            coin.classList.remove('flipping');
+            result.textContent = 'Flipping...';
+            
+            setTimeout(() => {
+                coin.classList.add('flipping');
+                const isHeads = Math.random() < 0.5;
+                
+                setTimeout(() => {
+                    coin.classList.remove('flipping');
+                    result.textContent = isHeads ? '👑 HEADS' : '🦅 TAILS';
+                    result.style.color = isHeads ? '#fbbf24' : '#9ca3af';
+                }, 1000);
+            }, 10);
+        }
+
+        // --- Timer Logic ---
         function startTimer() {
             if (!isTimerRunning) {
                 isTimerRunning = true;
@@ -331,6 +702,7 @@
                     let m = Math.floor(seconds / 60).toString().padStart(2, '0');
                     let s = (seconds % 60).toString().padStart(2, '0');
                     timerDisplay.textContent = `${m}:${s}`;
+                    saveGameState();
                 }, 1000);
             }
         }
@@ -340,10 +712,10 @@
                 isTimerRunning = false;
                 timerDisplay.classList.remove('timer-running');
                 clearInterval(timerInterval);
+                saveGameState();
             }
         }
 
-        // Used for the button
         function toggleTimerManually() {
             if (isTimerRunning) stopTimer();
             else startTimer();
@@ -353,28 +725,24 @@
         function addScore(team) {
             if (!gameActive) return alert("Game Over! Please Reset or Save.");
             
-            // AUTO START: If timer is off and game is active, start it on first point
             if (!isTimerRunning && (scores.A + scores.B === 0)) {
                 startTimer();
-            } else if (!isTimerRunning && gameActive && seconds > 0) {
-                 // Optional: If paused mid-game, point adds resume it? 
-                 // Let's stick to start on first point or manual resume.
-                 // Uncomment next line if you want every point to resume timer
-                 // startTimer(); 
             }
 
             scores[team]++;
             updateDisplay();
             updateLeader();
             checkWinner();
+            saveGameState();
         }
 
         function subScore(team) {
             if (scores[team] > 0) {
                 scores[team]--;
-                gameActive = true; // Re-enable game
+                gameActive = true;
                 updateDisplay();
                 updateLeader();
+                saveGameState();
             }
         }
 
@@ -393,35 +761,24 @@
         function checkWinner() {
             const maxScore = 11;
             if (scores.A >= maxScore || scores.B >= maxScore) {
-                // AUTO STOP: Game finished
                 stopTimer();
                 
                 let winnerName = scores.A > scores.B ? document.getElementById('nameA').value : document.getElementById('nameB').value;
                 setTimeout(() => alert(`🏆 Game Point! ${winnerName} wins!`), 10);
                 gameActive = false;
+                saveGameState();
             }
         }
 
-        // --- Stats ---
         function addStat(team, type) {
             stats[team][type]++;
             document.getElementById(`${type}${team}`).textContent = stats[team][type];
+            saveGameState();
         }
 
-        // --- Coin Flip ---
-        function flipCoin() {
-            const result = document.getElementById('coin-result');
-            result.textContent = "Flipping...";
-            setTimeout(() => {
-                result.textContent = Math.random() < 0.5 ? "🪙 HEADS" : "🦅 TAILS";
-            }, 600);
-        }
-
-        // --- Reset ---
         function resetGame() {
             if(!confirm("Reset scores?")) return;
             
-            // AUTO STOP: Resetting stops timer
             stopTimer();
             seconds = 0;
             timerDisplay.textContent = "00:00";
@@ -433,11 +790,10 @@
             updateDisplay();
             updateLeader();
             ['outA', 'ownA', 'outB', 'ownB'].forEach(id => document.getElementById(id).textContent = '0');
+            saveGameState();
         }
 
-        // --- Save History ---
         function saveGame() {
-            // AUTO STOP: Saving stops timer
             stopTimer();
 
             const nameA = document.getElementById('nameA').value;
@@ -464,8 +820,13 @@
             `;
             
             historyList.prepend(item);
+            saveHistory();
             
-            // Soft reset (scores only)
+            // Update leaderboard data
+            if (winner !== "Draw") {
+                updateWinCount(winner);
+            }
+            
             scores = { A: 0, B: 0 };
             stats = { A: { out: 0, own: 0 }, B: { out: 0, own: 0 } };
             gameActive = true;
@@ -473,10 +834,172 @@
             updateLeader();
             ['outA', 'ownA', 'outB', 'ownB'].forEach(id => document.getElementById(id).textContent = '0');
             
-            // Reset timer text
             seconds = 0;
             timerDisplay.textContent = "00:00";
+            saveGameState();
         }
+
+        // --- Leaderboard ---
+        function updateWinCount(teamName) {
+            let wins = JSON.parse(localStorage.getItem('tournamentWins') || '{}');
+            wins[teamName] = (wins[teamName] || 0) + 1;
+            localStorage.setItem('tournamentWins', JSON.stringify(wins));
+        }
+
+        function updateLeaderboard() {
+            const wins = JSON.parse(localStorage.getItem('tournamentWins') || '{}');
+            const sorted = Object.entries(wins).sort((a, b) => b[1] - a[1]);
+            
+            const list = document.getElementById('leaderboardList');
+            
+            if (sorted.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:#9ca3af; padding:20px;">No matches played yet</p>';
+                return;
+            }
+            
+            list.innerHTML = sorted.map(([team, winCount], index) => {
+                let rankClass = '';
+                let medal = '';
+                if (index === 0) { rankClass = 'first'; medal = '🥇'; }
+                else if (index === 1) { rankClass = 'second'; medal = '🥈'; }
+                else if (index === 2) { rankClass = 'third'; medal = '🥉'; }
+                
+                return `
+                    <div class="leaderboard-item ${rankClass}">
+                        <div class="rank">${medal || (index + 1)}</div>
+                        <div class="team-name-lead">${team}</div>
+                        <div class="wins-count">${winCount} ${winCount === 1 ? 'win' : 'wins'}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- LocalStorage ---
+        function saveGameState() {
+            try {
+                const data = {
+                    scores, stats, gameActive, seconds,
+                    nameA: document.getElementById('nameA').value,
+                    nameB: document.getElementById('nameB').value
+                };
+                localStorage.setItem('badmintonGame', JSON.stringify(data));
+            } catch (e) { console.error('Error saving:', e); }
+        }
+
+        function loadGameState() {
+            try {
+                const saved = localStorage.getItem('badmintonGame');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    scores = data.scores || { A: 0, B: 0 };
+                    stats = data.stats || { A: { out: 0, own: 0 }, B: { out: 0, own: 0 } };
+                    gameActive = data.gameActive !== undefined ? data.gameActive : true;
+                    seconds = data.seconds || 0;
+                    
+                    if (data.nameA) document.getElementById('nameA').value = data.nameA;
+                    if (data.nameB) document.getElementById('nameB').value = data.nameB;
+                    
+                    updateDisplay();
+                    updateLeader();
+                    ['outA', 'ownA', 'outB', 'ownB'].forEach(id => {
+                        const team = id.includes('A') ? 'A' : 'B';
+                        const type = id.startsWith('out') ? 'out' : 'own';
+                        document.getElementById(id).textContent = stats[team][type];
+                    });
+                    
+                    let m = Math.floor(seconds / 60).toString().padStart(2, '0');
+                    let s = (seconds % 60).toString().padStart(2, '0');
+                    timerDisplay.textContent = `${m}:${s}`;
+                }
+                
+                const savedHistory = localStorage.getItem('badmintonHistory');
+                if (savedHistory) {
+                    document.getElementById('history-list').innerHTML = savedHistory;
+                }
+            } catch (e) { console.error('Error loading:', e); }
+        }
+
+        function saveHistory() {
+            try {
+                const historyHTML = document.getElementById('history-list').innerHTML;
+                localStorage.setItem('badmintonHistory', historyHTML);
+            } catch (e) { console.error('Error saving history:', e); }
+        }
+
+        function saveTeams() {
+            localStorage.setItem('tournamentTeams', JSON.stringify(teams));
+        }
+
+        function loadTeams() {
+            const saved = localStorage.getItem('tournamentTeams');
+            if (saved) {
+                teams = JSON.parse(saved);
+                renderTeamList();
+                updateTeamCount();
+            }
+        }
+
+        // --- Reset Everything ---
+        function resetEverything() {
+            if (!confirm('⚠️ This will delete ALL data including teams, matches, history, and leaderboard. Are you sure?')) {
+                return;
+            }
+            
+            if (!confirm('Final confirmation: Delete everything and start fresh?')) {
+                return;
+            }
+            
+            // Clear all localStorage
+            localStorage.removeItem('badmintonGame');
+            localStorage.removeItem('badmintonHistory');
+            localStorage.removeItem('tournamentTeams');
+            localStorage.removeItem('tournamentWins');
+            
+            // Reset all state
+            teams = [];
+            scores = { A: 0, B: 0 };
+            stats = { A: { out: 0, own: 0 }, B: { out: 0, own: 0 } };
+            gameActive = true;
+            seconds = 0;
+            isTimerRunning = false;
+            currentMatchTeams = null;
+            
+            // Stop timer
+            if (timerInterval) clearInterval(timerInterval);
+            timerDisplay.classList.remove('timer-running');
+            timerDisplay.textContent = "00:00";
+            
+            // Reset UI
+            document.getElementById('nameA').value = 'Team A';
+            document.getElementById('nameB').value = 'Team B';
+            document.getElementById('history-list').innerHTML = '';
+            document.getElementById('matchAnnouncement').innerHTML = '';
+            
+            updateDisplay();
+            updateLeader();
+            renderTeamList();
+            updateTeamCount();
+            updateLeaderboard();
+            
+            ['outA', 'ownA', 'outB', 'ownB'].forEach(id => document.getElementById(id).textContent = '0');
+            
+            alert('✅ Everything has been reset!');
+        }
+
+        // Team name change listeners
+        document.getElementById('nameA').addEventListener('input', saveGameState);
+        document.getElementById('nameB').addEventListener('input', saveGameState);
+
+        // Enter key for adding teams
+        document.getElementById('newTeamInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTeam();
+        });
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            loadGameState();
+            loadTeams();
+        });
     </script>
 </body>
 </html>
